@@ -172,7 +172,7 @@ const progressOf = t => t.checklist.length ? Math.round(t.checklist.filter(k=>k.
    ============================================================ */
 function save(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => Store.save(state), 250);
+  saveTimer = setTimeout(() => { saveTimer = null; Store.save(state); }, 250);
 }
 function pushUndo(){
   undoStack.push(JSON.stringify(state));
@@ -1098,8 +1098,8 @@ function normalise(s){
   if (!s.boards.some(b => b.id === s.activeBoardId)) s.activeBoardId = s.boards[0].id;
   return s;
 }
-// flush the debounced save when the tab is hidden or closed
-addEventListener('pagehide', () => { if (state){ clearTimeout(saveTimer); Store.save(state); } });
+// flush a save that is still waiting in the debounce when the tab is hidden or closed
+addEventListener('pagehide', () => { if (state && saveTimer){ clearTimeout(saveTimer); saveTimer = null; Store.save(state); } });
 
 (async function init(){
   state = normalise(await Store.load());
